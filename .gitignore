@@ -1,4 +1,5 @@
 .env
 data/
+!data/Universities List.xlsx
 __pycache__/
 *.xlsx

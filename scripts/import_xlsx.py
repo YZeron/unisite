@@ -182,20 +182,64 @@ def normalize(records):
 def main():
     load_dotenv()
     import os
-    sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
+    import time
+    import urllib.request
+    import httpx
+    from supabase import ClientOptions
+
+    PING_URL = os.environ["SUPABASE_URL"] + "/rest/v1/"
+
+    def network_ok():
+        """Считаем окно открытым, если два запроса подряд получили ЛЮБОЙ ответ."""
+        ok = 0
+        for _ in range(2):
+            try:
+                urllib.request.urlopen(PING_URL, timeout=15)
+                ok += 1
+            except urllib.error.HTTPError:
+                ok += 1          # 401 — это тоже успех: сервер отвечает
+            except Exception:
+                return False
+        return ok == 2
+
+    def wait_for_window(minutes=20):
+        print("Жду открытое окно в сети...")
+        for i in range(minutes):
+            if network_ok():
+                print("  Сеть отвечает! Запускаю импорт.")
+                return
+            print(f"  попытка {i+1}/{minutes}: сеть молчит, жду 60с...")
+            time.sleep(60)
+        raise RuntimeError("За отведённое время окно не открылось")
+
+    def retry(fn, attempts=8):
+        for i in range(attempts):
+            try:
+                return fn.execute()
+            except (httpx.ConnectTimeout, httpx.ReadTimeout,
+                    httpx.ConnectError, httpx.RemoteProtocolError):
+                wait = min(2 ** i, 60)
+                print(f"Сбой сети, повтор {i+1}/{attempts} через {wait}с...")
+                time.sleep(wait)
+        raise RuntimeError("Сеть недоступна после всех повторов")
+
+    wait_for_window()
+    sb = create_client(
+        os.environ["SUPABASE_URL"],
+        os.environ["SUPABASE_SECRET_KEY"],
+        options=ClientOptions(postgrest_client_timeout=60),
+    )
 
     print(f"Читаю {XLSX_PATH} ...")
-    records = read_records(XLSX_PATH)
-    print(f"Собрано строк: {len(records)}")
-    rows = normalize(records)
+    rows = normalize(read_records(XLSX_PATH))
+    print(f"Собрано строк: {len(rows)}")
 
-    # защита от повторного импорта: удаляем всё, что уже загружено из этого файла
-    sb.table("universities").delete().neq("id", 0).execute()
-
+    retry(sb.table("universities").delete().neq("id", 0))
     inserted = 0
     for i in range(0, len(rows), BATCH_SIZE):
-        chunk = [{k: v for k, v in r.items() if k != "sheet"} for r in rows[i:i + BATCH_SIZE]]
-        sb.table("universities").insert(chunk).execute()
+        chunk = [{k: v for k, v in r.items() if k != "sheet"}
+                 for r in rows[i:i + BATCH_SIZE]]
+        retry(sb.table("universities").insert(chunk))
         inserted += len(chunk)
         print(f"  загружено {inserted}/{len(rows)}")
     print("Готово!")
