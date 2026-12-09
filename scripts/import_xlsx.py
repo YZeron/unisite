@@ -27,7 +27,7 @@ def clean(v):
 
 
 def parse_rating(v):
-    """'8' -> 8; datetime(2021,12,9) -> '12-9' (Excel съел '12-9'); '(LAC)' -> is_lac=True."""
+    """'8' -> '8'; datetime(2021,5,1) -> '5-1' (Excel съел '5-1'); '(LAC)' -> is_lac=True."""
     if v is None or (isinstance(v, float) and pd.isna(v)):
         return None, False
     if isinstance(v, dt.datetime):
@@ -35,7 +35,7 @@ def parse_rating(v):
     s = str(v).strip()
     lac = "(LAC)" in s
     m = re.search(r"(\d+)", s.replace(" ", ""))
-    return (int(m.group(1)), lac) if m else (None, False)
+    return (m.group(1), lac) if m else (None, False)
 
 
 def parse_admit(v):
