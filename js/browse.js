@@ -31,11 +31,11 @@ function render(rows) {
       (r.site_url ? `<a href="${esc(r.site_url)}" target="_blank">сайт</a> ` : "") +
       (r.application_url ? `<a href="${esc(r.application_url)}" target="_blank">заявка</a>` : "");
     const aid = r.max_aid_text ? esc(r.max_aid_text).slice(0, 80) : "—";
-    const nameCell = r.site_url
-      ? `<a href="${esc(r.site_url)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b></a>`
-      : `<b>${esc(r.name)}</b>`;
+    const link = r.site_url ||
+      `https://www.google.com/search?q=${encodeURIComponent(r.name + " official website")}`;
+    const nameCell = `<a href="${esc(link)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b></a>`;
     return `<tr>
-      <td class="rn">\${i + 1}</td>
+      <td class="rn">${i + 1}</td>
       <td>${nameCell}</td>
       <td>${esc(r.country)}${r.city ? ", " + esc(r.city) : ""}</td>
       <td>${esc(fmtMoney(r))}</td>
@@ -48,34 +48,33 @@ function render(rows) {
   }).join("");
 }
 
-function applyFilters(all) {
-  const q   = document.getElementById("f-search").value.trim().toLowerCase();
-  const c   = document.getElementById("f-country").value;
-  const g   = document.getElementById("f-grant").value;
-  const max = parseFloat(document.getElementById("f-max").value) || null;
-
-  const countries = [...new Set(all.map(r => r.country).filter(Boolean))].sort();
-  document.getElementById("f-country").innerHTML =
-    '<option value="">Все страны</option>' +
-    countries.map(x => `<option>${esc(x)}</option>`).join("");
-  if (c) document.getElementById("f-country").value = c;
-
-  return all.filter(r =>
-    (!q   || (r.name || "").toLowerCase().includes(q)) &&
-    (!c   || r.country === c) &&
-    (g === "" || String(r.full_grant) === g) &&
-    (max == null || (r.tuition_min != null && r.tuition_min <= max))
-  );
-}
-
 loadUniversities()
   .then(all => {
-    const rerender = () => render(applyFilters(all));
+    // Список стран строим один раз, при загрузке
+    const countries = [...new Set(all.map(r => r.country).filter(Boolean))].sort();
+    document.getElementById("f-country").innerHTML =
+      '<option value="">Все страны</option>' +
+      countries.map(x => `<option>${esc(x)}</option>`).join("");
+
+    const rerender = () => {
+      const q   = document.getElementById("f-search").value.trim().toLowerCase();
+      const c   = document.getElementById("f-country").value;
+      const g   = document.getElementById("f-grant").value;
+      const max = parseFloat(document.getElementById("f-max").value) || null;
+
+      render(all.filter(r =>
+        (!q   || (r.name || "").toLowerCase().includes(q)) &&
+        (!c   || r.country === c) &&
+        (g === "" || String(r.full_grant) === g) &&
+        (max == null || (r.tuition_min != null && r.tuition_min <= max))
+      ));
+    };
+
     ["f-search", "f-country", "f-grant", "f-max"].forEach(id =>
       document.getElementById(id).addEventListener("input", rerender));
     rerender();
   })
   .catch(e => {
     document.getElementById("tbody").innerHTML =
-      `<tr><td colspan="8">Ошибка загрузки: ${esc(e.message)}</td></tr>`;
+      `<tr><td colspan="9">Ошибка загрузки: ${esc(e.message)}</td></tr>`;
   });
