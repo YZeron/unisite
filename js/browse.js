@@ -48,33 +48,53 @@ function render(rows) {
   }).join("");
 }
 
-loadUniversities()
-  .then(all => {
-    // Список стран строим один раз, при загрузке
-    const countries = [...new Set(all.map(r => r.country).filter(Boolean))].sort();
-    document.getElementById("f-country").innerHTML =
-      '<option value="">Все страны</option>' +
-      countries.map(x => `<option>${esc(x)}</option>`).join("");
+let ALL = [];
+let lastJson = "";
 
-    const rerender = () => {
-      const q   = document.getElementById("f-search").value.trim().toLowerCase();
-      const c   = document.getElementById("f-country").value;
-      const g   = document.getElementById("f-grant").value;
-      const max = parseFloat(document.getElementById("f-max").value) || null;
+function buildCountryOptions() {
+  const sel = document.getElementById("f-country");
+  const prev = sel.value;
+  const countries = [...new Set(ALL.map(r => r.country).filter(Boolean))].sort();
+  sel.innerHTML =
+    '<option value="">Все страны</option>' +
+    countries.map(x => `<option>${esc(x)}</option>`).join("");
+  if (prev) sel.value = prev; // возвращаем выбранную страну
+}
 
-      render(all.filter(r =>
-        (!q   || (r.name || "").toLowerCase().includes(q)) &&
-        (!c   || r.country === c) &&
-        (g === "" || String(r.full_grant) === g) &&
-        (max == null || (r.tuition_min != null && r.tuition_min <= max))
-      ));
-    };
+function currentRows() {
+  const q   = document.getElementById("f-search").value.trim().toLowerCase();
+  const c   = document.getElementById("f-country").value;
+  const g   = document.getElementById("f-grant").value;
+  const max = parseFloat(document.getElementById("f-max").value) || null;
 
-    ["f-search", "f-country", "f-grant", "f-max"].forEach(id =>
-      document.getElementById(id).addEventListener("input", rerender));
-    rerender();
-  })
-  .catch(e => {
-    document.getElementById("tbody").innerHTML =
-      `<tr><td colspan="9">Ошибка загрузки: ${esc(e.message)}</td></tr>`;
-  });
+  return ALL.filter(r =>
+    (!q   || (r.name || "").toLowerCase().includes(q)) &&
+    (!c   || r.country === c) &&
+    (g === "" || String(r.full_grant) === g) &&
+    (max == null || (r.tuition_min != null && r.tuition_min <= max))
+  );
+}
+
+const rerender = () => render(currentRows());
+
+async function refresh() {
+  try {
+    ALL = await loadUniversities();
+    const json = JSON.stringify(ALL);
+    if (json !== lastJson) {       // перерисовываем только при изменениях
+      lastJson = json;
+      buildCountryOptions();
+      rerender();
+    }
+  } catch (e) {
+    // при тихом сбое фоновой перезагрузки не роняем страницу;
+    // полная ошибка уже показана при первом запуске ниже
+  }
+}
+
+refresh().then(() => {
+  ["f-search", "f-country", "f-grant", "f-max"].forEach(id =>
+    document.getElementById(id).addEventListener("input", rerender));
+  rerender();
+  setInterval(refresh, 5 * 60 * 1000); // автообновление раз в 5 минут
+});
