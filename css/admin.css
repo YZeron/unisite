@@ -1,0 +1,19 @@
+.card {
+  background: #fff; border-radius: 10px; padding: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 0; max-width: 720px;
+}
+.card input {
+  display: block; width: 100%; padding: 8px 10px; margin: 6px 0;
+  border: 1px solid #ccc; border-radius: 8px; font-size: 14px;
+}
+.field { display: block; margin: 8px 0; font-size: 14px; }
+.field input { display: block; width: 100%; padding: 8px 10px; margin-top: 4px;
+  border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
+button {
+  padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
+  background: #1a5cc8; color: #fff; font-size: 14px;
+}
+button.secondary { background: #777; }
+button.small { padding: 4px 10px; font-size: 13px; }
+button.danger { background: #c0392b; }
+.error { color: #c0392b; font-size: 13px; }
