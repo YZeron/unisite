@@ -8,9 +8,9 @@
 </head>
 <body>
   <header>
-  <h1>🎓 Каталог университетов</h1>
-  <a href="admin.html">🔐 Админка</a>
-</header>
+    <h1>🎓 Каталог университетов</h1>
+    <a class="pill" href="admin.html">🔐 Админка</a>
+  </header>
 
   <section class="filters">
     <input id="f-search" type="search" placeholder="Поиск по названию…">
@@ -25,16 +25,24 @@
 
   <p id="count-wrap">Найдено: <b id="count">…</b></p>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Университет</th><th>Место</th><th>Стоимость / год</th>
-        <th>Помощь и гранты</th><th>Дедлайны</th>
-        <th>QS мир</th><th>Английский</th><th>Ссылки</th>
-      </tr>
-    </thead>
-    <tbody id="tbody"><tr><td colspan="8">Загрузка…</td></tr></tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr class="letters">
+          <th class="rn"></th>
+          <th>A</th><th>B</th><th>C</th><th>D</th>
+          <th>E</th><th>F</th><th>G</th><th>H</th>
+        </tr>
+        <tr>
+          <th class="rn">#</th>
+          <th>Университет</th><th>Место</th><th>Стоимость / год</th>
+          <th>Помощь и гранты</th><th>Дедлайны</th>
+          <th>QS мир</th><th>Английский</th><th>Ссылки</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"><tr><td colspan="9">Загрузка…</td></tr></tbody>
+    </table>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>

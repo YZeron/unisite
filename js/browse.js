@@ -22,7 +22,7 @@ function esc(s) {
 function render(rows) {
   const tbody = document.getElementById("tbody");
   document.getElementById("count").textContent = rows.length;
-  tbody.innerHTML = rows.map(r => {
+  tbody.innerHTML = rows.map((r, i) => {
     const grant = r.full_grant === true ? "✅ да"
                 : r.full_grant === false ? "—" : "?";
     const deadlines = [fmtDate(r.deadline_early), fmtDate(r.deadline_main)]
@@ -32,6 +32,7 @@ function render(rows) {
       (r.application_url ? `<a href="${esc(r.application_url)}" target="_blank">заявка</a>` : "");
     const aid = r.max_aid_text ? esc(r.max_aid_text).slice(0, 80) : "—";
     return `<tr>
+      <td class="rn">\${i + 1}</td>
       <td><a href="${esc(r.site_url || "#")}" target="_blank"><b>${esc(r.name)}</b></a></td>
       <td>${esc(r.country)}${r.city ? ", " + esc(r.city) : ""}</td>
       <td>${esc(fmtMoney(r))}</td>
