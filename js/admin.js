@@ -1,4 +1,3 @@
-// Логин и добавление вуза
 async function adminLogin(email, password) {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) return false;
