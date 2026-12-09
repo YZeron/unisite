@@ -1,9 +1,7 @@
 name: Import universities
 
 on:
-  schedule:
-    - cron: "0 3 * * 1"      # каждый понедельник в 03:00 UTC
-  workflow_dispatch:          # плюс кнопка «Run workflow» вручную
+  workflow_dispatch:   # только ручной запуск
 
 jobs:
   import:
