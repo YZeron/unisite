@@ -7,37 +7,31 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>🎓 Каталог университетов</h1>
-    <a class="pill" href="admin.html">🔐 Админка</a>
+  <header class="topbar">
+    <div class="tb-left">
+      <h1>Каталог вузов</h1>
+      <a href="admin.html" class="admin-link">Админка</a>
+    </div>
+    <input id="f-search" class="search" type="text" placeholder="Поиск по названию…">
   </header>
 
-  <section class="filters">
-    <input id="f-search" type="search" placeholder="Поиск по названию…">
-    <select id="f-country"><option value="">Все страны</option></select>
+  <div class="filters">
+    <select id="f-country"></select>
     <select id="f-grant">
-      <option value="">Гранты: любые</option>
-      <option value="true">Полный грант есть</option>
-      <option value="false">Полного гранта нет</option>
+      <option value="">Помощь: любая</option>
+      <option value="true">Полное финансирование</option>
+      <option value="false">Без полного покрытия</option>
     </select>
     <input id="f-max" type="number" placeholder="Стоимость до, USD">
-  </section>
-
-  <p id="count-wrap">Найдено: <b id="count">…</b></p>
-
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th class="rn">#</th>
-          <th>Университет</th><th>Место</th><th>Стоимость / год</th>
-          <th>Помощь и гранты</th><th>Дедлайны</th>
-          <th>QS мир</th><th>Английский</th><th>Ссылки</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"><tr><td colspan="9">Загрузка…</td></tr></tbody>
-    </table>
+    <span class="meta" id="count"></span>
   </div>
+
+  <main>
+    <table>
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
