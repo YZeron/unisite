@@ -8,15 +8,34 @@ function fmtDate(iso) {
 }
 
 function fmtMoney(row) {
-  if (row.tuition_min == null) return row.tuition_text || "—";
+  if (row.tuition_min == null) {
+    const t = (row.tuition_text || "").trim();
+    return /^(https?:\/\/|www\.)/i.test(t) ? "см. сайт" : (t || "—");
+  }
   const cur = { USD: "$", EUR: "€", GBP: "£" }[row.currency] || row.currency || "";
   const max = row.tuition_max ? `–${row.tuition_max.toLocaleString("ru-RU")}` : "";
   return `${cur}${row.tuition_min.toLocaleString("ru-RU")}${max}`;
 }
 
+
+// Ссылки в текстовых полях делаем кликабельными и компактными
+const linkify = (text) => {
+  const safe = (text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return safe.replace(
+    /(https?:\/\/[^\s]+|www\.[^\s]+)/gi,
+    (m) => {
+      const href = m.startsWith("www.") ? "https://" + m : m;
+      const label = m.length > 40 ? m.slice(0, 40) + "…" : m;
+      return `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+    }
+  );
+};
+
+
 function esc(s) {
   return s == null ? "" : String(s)
-    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
 function render(rows) {
@@ -30,7 +49,7 @@ function render(rows) {
     const links =
       (r.site_url ? `<a href="${esc(r.site_url)}" target="_blank">сайт</a> ` : "") +
       (r.application_url ? `<a href="${esc(r.application_url)}" target="_blank">заявка</a>` : "");
-    const aid = r.max_aid_text ? esc(r.max_aid_text).slice(0, 80) : "—";
+    const aid = r.max_aid_text ? linkify(r.max_aid_text) : "—";
     const link = r.site_url ||
       `https://www.google.com/search?q=${encodeURIComponent(r.name + " official website")}`;
     const nameCell = `<a href="${esc(link)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b></a>`;
@@ -38,8 +57,8 @@ function render(rows) {
       <td class="rn">${i + 1}</td>
       <td>${nameCell}</td>
       <td>${esc(r.country)}${r.city ? ", " + esc(r.city) : ""}</td>
-      <td>${esc(fmtMoney(r))}</td>
-      <td>${grant}<div class="muted">${aid}</div></td>
+      <td class="tuition" title="${esc(r.tuition_text || "")}">${esc(fmtMoney(r))}</td>
+      <td class="aid">${grant}<div class="muted">${aid}</div></td>
       <td>${deadlines}</td>
       <td>${esc(r.qs_rank_world || "—")}</td>
       <td>${esc(r.english_req || "—")}</td>

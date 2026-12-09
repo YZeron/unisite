@@ -157,3 +157,19 @@ a:hover { text-decoration: underline; }
   table { font-size: 12.5px; }
   .filters input[type="number"] { width: 130px; }
 }
+
+/* Стоимость: не разъезжает таблицу, длинное — многоточием */
+td.tuition {
+  max-width: 14rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Помощь/примечания: длинные ссылки переносятся, а не растягивают колонку */
+td.aid {
+  max-width: 18rem;
+}
+td.aid .muted a {
+  word-break: break-all;
+}
