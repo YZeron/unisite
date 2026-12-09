@@ -1,6 +1,10 @@
 name: Import universities
+
 on:
-  workflow_dispatch:      # запуск по кнопке
+  schedule:
+    - cron: "0 3 * * 1"      # каждый понедельник в 03:00 UTC
+  workflow_dispatch:          # плюс кнопка «Run workflow» вручную
+
 jobs:
   import:
     runs-on: ubuntu-latest
@@ -9,8 +13,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pandas openpyxl supabase python-dotenv
+      - run: pip install -r requirements.txt
       - run: python scripts/import_xlsx.py
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

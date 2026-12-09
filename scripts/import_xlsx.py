@@ -187,30 +187,40 @@ def main():
     import httpx
     from supabase import ClientOptions
 
-    PING_URL = os.environ["SUPABASE_URL"] + "/rest/v1/"
+    in_ci = os.environ.get("GITHUB_ACTIONS") == "true"
 
-    def network_ok():
-        """Считаем окно открытым, если два запроса подряд получили ЛЮБОЙ ответ."""
-        ok = 0
-        for _ in range(2):
-            try:
-                urllib.request.urlopen(PING_URL, timeout=15)
-                ok += 1
-            except urllib.error.HTTPError:
-                ok += 1          # 401 — это тоже успех: сервер отвечает
-            except Exception:
-                return False
-        return ok == 2
+    if not in_ci:
+        PING_URL = os.environ["SUPABASE_URL"] + "/rest/v1/"
 
-    def wait_for_window(minutes=20):
-        print("Жду открытое окно в сети...")
-        for i in range(minutes):
-            if network_ok():
-                print("  Сеть отвечает! Запускаю импорт.")
-                return
-            print(f"  попытка {i+1}/{minutes}: сеть молчит, жду 60с...")
-            time.sleep(60)
-        raise RuntimeError("За отведённое время окно не открылось")
+        def network_ok():
+            ok = 0
+            for _ in range(2):
+                try:
+                    urllib.request.urlopen(PING_URL, timeout=15)
+                    ok += 1
+                except urllib.error.HTTPError:
+                    ok += 1  # 401 — тоже успех: сервер отвечает
+                except Exception:
+                    return False
+            return ok == 2
+
+        def wait_for_window(minutes=20):
+            print("Жду открытое окно в сети...")
+            for i in range(minutes):
+                if network_ok():
+                    print("  Сеть отвечает! Запускаю импорт.")
+                    return
+                print(f"  попытка {i+1}/{minutes}: сеть молчит, жду 60с...")
+                time.sleep(60)
+            raise RuntimeError("За отведённое время окно не открылось")
+
+        wait_for_window()
+
+    sb = create_client(
+        os.environ["SUPABASE_URL"],
+        os.environ["SUPABASE_SECRET_KEY"],
+        options=ClientOptions(postgrest_client_timeout=60),
+    )
 
     def retry(fn, attempts=8):
         for i in range(attempts):
@@ -223,26 +233,58 @@ def main():
                 time.sleep(wait)
         raise RuntimeError("Сеть недоступна после всех повторов")
 
-    wait_for_window()
-    sb = create_client(
-        os.environ["SUPABASE_URL"],
-        os.environ["SUPABASE_SECRET_KEY"],
-        options=ClientOptions(postgrest_client_timeout=60),
-    )
-
     print(f"Читаю {XLSX_PATH} ...")
     rows = normalize(read_records(XLSX_PATH))
-    print(f"Собрано строк: {len(rows)}")
+    rows = [r for r in rows if r.get("name")]
+    print(f"Собрано строк из Excel: {len(rows)}")
 
-    retry(sb.table("universities").delete().neq("id", 0))
-    inserted = 0
-    for i in range(0, len(rows), BATCH_SIZE):
-        chunk = [{k: v for k, v in r.items() if k != "sheet"}
-                 for r in rows[i:i + BATCH_SIZE]]
+    # --- что можем заполнять (всё, кроме ключа name) ---
+    FIELDS = [
+        "country", "city", "tuition_min", "tuition_max", "currency",
+        "tuition_text", "admission_rate", "max_aid_text", "full_grant",
+        "deadline_early", "deadline_main", "deadline_early_text",
+        "deadline_main_text", "english_req", "sat_req", "essays",
+        "rec_letters", "app_fee", "application_url", "site_url",
+        "financial_aid_url", "qs_rank_country", "qs_rank_world",
+        "is_lac", "programs", "notes",
+    ]
+
+    print("Читаю текущую базу...")
+    existing = retry(sb.table("universities").select("*")).data or []
+    by_name = {}
+    for e in existing:
+        by_name.setdefault((e.get("name") or "").strip().lower(), e)
+    print(f"В базе сейчас: {len(existing)} вузов")
+
+    to_insert, updated, filled = [], 0, 0
+    for r in rows:
+        key = r["name"].strip().lower()
+        cur = by_name.get(key)
+        if cur is None:
+            to_insert.append({k: v for k, v in r.items() if k != "sheet"})
+            continue
+        upd = {}
+        for f in FIELDS:
+            if r.get(f) is not None:
+                dbv = cur.get(f)
+                if dbv is None or dbv == "":
+                    upd[f] = r[f]
+        if upd:
+            retry(sb.table("universities").update(upd).eq("id", cur["id"]))
+            updated += 1
+            filled += len(upd)
+
+    # новые вузы — пачками
+    added = 0
+    for i in range(0, len(to_insert), BATCH_SIZE):
+        chunk = to_insert[i:i + BATCH_SIZE]
         retry(sb.table("universities").insert(chunk))
-        inserted += len(chunk)
-        print(f"  загружено {inserted}/{len(rows)}")
-    print("Готово!")
+        added += len(chunk)
+        print(f"  добавлено {added}/{len(to_insert)}")
+
+    print(f"Готово: обновлено вузов с дозаполнением — {updated}, "
+          f"заполнено пустых полей — {filled}, добавлено новых — {added}. "
+          f"Вручную заполненные поля не тронуты.")
 
 
 if __name__ == "__main__":
