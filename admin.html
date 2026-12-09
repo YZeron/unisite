@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Админка — каталог университетов</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header>
+    <h1>🔐 Админка</h1>
+    <a href="index.html">← к каталогу</a>
+  </header>
+
+  <!-- Экран входа -->
+  <section id="login-box" class="card">
+    <h2>Вход</h2>
+    <input id="login-email" type="email" placeholder="Email">
+    <input id="login-password" type="password" placeholder="Пароль">
+    <button id="btn-login">Войти</button>
+    <p id="login-error" class="error"></p>
+  </section>
+
+  <!-- Панель после входа -->
+  <section id="admin-panel" style="display:none">
+    <p>Вы вошли. <button id="btn-logout" class="small">Выйти</button></p>
+
+    <h2>Добавить вуз</h2>
+    <div id="new-form" class="card"></div>
+
+    <h2>Вузы <span class="muted" id="admin-count"></span></h2>
+    <table>
+      <thead><tr><th>Название</th><th>Страна</th><th>Действия</th></tr></thead>
+      <tbody id="admin-tbody"></tbody>
+    </table>
+  </section>
+
+  <!-- Форма редактирования -->
+  <section id="edit-box" class="card" style="display:none">
+    <h2 id="edit-title"></h2>
+    <div id="edit-form"></div>
+    <button id="btn-save">Сохранить</button>
+    <button id="btn-cancel" class="secondary">Отмена</button>
+    <p id="edit-error" class="error"></p>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
