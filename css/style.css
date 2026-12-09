@@ -1,11 +1,7 @@
 :root {
-  /* Фон — оставляем, он нравится */
-  --bg: #2b3a4f;
-  /* Шапка — темнее фона */
-  --header: #1e2a38;
-  /* Светлые поверхности — как было до редизайна */
+  --bg: #ffffff;          /* белый фон страницы */
   --surface: #ffffff;
-  --surface-2: #f4f6f9;
+  --surface-2: #f4f6f9;   /* заголовки колонок и подсветка строк */
   --text: #22293a;
   --muted: #6b7686;
   --line: #dfe3ea;
@@ -22,15 +18,15 @@ body {
 /* Шапка: название и админка слева, поиск справа */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; padding: 12px 20px; background: var(--header);
+  gap: 16px; padding: 12px 20px; background: var(--bg);
 }
 .tb-left { display: flex; align-items: baseline; gap: 16px; }
-.tb-left h1 { margin: 0; font-size: 20px; color: #fff; }
+.tb-left h1 { margin: 0; font-size: 20px; color: var(--text); }
 .admin-link {
-  color: #c8d2de; text-decoration: none;
-  border: 1px solid #3c4c60; border-radius: 6px; padding: 3px 10px;
+  color: var(--muted); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px;
 }
-.admin-link:hover { color: #fff; border-color: #6b7f96; }
+.admin-link:hover { color: var(--text); }
 .search {
   width: min(340px, 40vw); padding: 8px 12px;
   border: 1px solid var(--line); border-radius: 8px;
@@ -38,7 +34,7 @@ body {
 }
 .search:focus { outline: none; border-color: var(--accent); }
 
-/* Панель глобальных фильтров — светлая, на тёмном фоне */
+/* Панель глобальных фильтров */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 20px; }
 .filters select, .filters input {
   padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
@@ -49,7 +45,7 @@ body {
 
 main { padding: 0 20px 30px; }
 
-/* Таблица — светлая «простыня» на тёмном фоне */
+/* Таблица во всю ширину */
 table { width: 100%; border-collapse: collapse; background: var(--surface); }
 th, td {
   border-bottom: 1px solid var(--line);
@@ -78,12 +74,12 @@ td.tuition {
 td.aid { max-width: 16rem; }
 td.aid .muted a { word-break: break-all; }
 
-/* Панель колонкового фильтра (как в Excel) — светлая */
+/* Панель колонкового фильтра (как в Excel) */
 .filter-panel {
   position: absolute; top: 100%; left: 0; z-index: 20;
   background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
   padding: 10px; min-width: 220px; max-height: 320px; overflow: auto;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .12);
   color: var(--text);
 }
 .filter-panel .fp-search {
