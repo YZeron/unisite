@@ -31,9 +31,12 @@ function render(rows) {
       (r.site_url ? `<a href="${esc(r.site_url)}" target="_blank">сайт</a> ` : "") +
       (r.application_url ? `<a href="${esc(r.application_url)}" target="_blank">заявка</a>` : "");
     const aid = r.max_aid_text ? esc(r.max_aid_text).slice(0, 80) : "—";
+    const nameCell = r.site_url
+      ? `<a href="${esc(r.site_url)}" target="_blank" rel="noopener"><b>${esc(r.name)}</b></a>`
+      : `<b>${esc(r.name)}</b>`;
     return `<tr>
       <td class="rn">\${i + 1}</td>
-      <td><a href="${esc(r.site_url || "#")}" target="_blank"><b>${esc(r.name)}</b></a></td>
+      <td>${nameCell}</td>
       <td>${esc(r.country)}${r.city ? ", " + esc(r.city) : ""}</td>
       <td>${esc(fmtMoney(r))}</td>
       <td>${grant}<div class="muted">${aid}</div></td>
