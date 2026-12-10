@@ -48,7 +48,10 @@ const COLS = [
   { key: "dl",   label: "Дедлайны",     get: r => r.deadline_early || r.deadline_main || "", filterGet: r => fmtDate(r.deadline_early) || fmtDate(r.deadline_main) || "нет данных" },
   { key: "qs",   label: "QS",           get: r => r.qs_rank_world ?? null, filterGet: r => r.qs_rank_world ? String(r.qs_rank_world) : "нет в рейтинге" },
   { key: "eng",  label: "Английский",   get: r => r.english_req || "", filterGet: r => r.english_req || "не указано" },
-  { key: "lk",   label: "Ссылки",       get: null,                filterGet: r => r.site_url ? "есть сайт" : "нет" }
+  { key: "lk",   label: "Ссылки",       get: null,                filterGet: r => r.site_url ? "есть сайт" : "нет" },
+  { key: "notes",label: "Примечания",   get: r => r.notes || "",  filterGet: null }
+];
+
 ];
 
 let sortKey = null, sortDir = 1;   // текущая сортировка
