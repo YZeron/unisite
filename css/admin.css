@@ -1,19 +1,78 @@
-.card {
-  background: #fff; border-radius: 10px; padding: 16px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 0; max-width: 720px;
+/* ==== Админка: Excel-редактор ==== */
+
+/* Панель фильтров */
+.a-filters {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  background: #fff; border: 1px solid var(--grid); border-radius: 10px;
+  padding: 10px; margin: 6px 0 12px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .06);
 }
-.card input {
-  display: block; width: 100%; padding: 8px 10px; margin: 6px 0;
-  border: 1px solid #ccc; border-radius: 8px; font-size: 14px;
+.a-filters input, .a-filters select {
+  padding: 8px 12px; border: 1px solid var(--grid); border-radius: 8px;
+  font-size: 14px; background: #fff; color: var(--text);
 }
-.field { display: block; margin: 8px 0; font-size: 14px; }
-.field input { display: block; width: 100%; padding: 8px 10px; margin-top: 4px;
-  border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
-button {
-  padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
-  background: #1a5cc8; color: #fff; font-size: 14px;
+.a-filters input:focus, .a-filters select:focus {
+  outline: 2px solid var(--green); outline-offset: -1px;
 }
-button.secondary { background: #777; }
-button.small { padding: 4px 10px; font-size: 13px; }
-button.danger { background: #c0392b; }
-.error { color: #c0392b; font-size: 13px; }
+.a-filters input[type="search"] { flex: 1; min-width: 200px; }
+
+/* Обёртка таблицы с прокруткой */
+.a-tablewrap {
+  background: #fff; border: 1px solid var(--grid); border-radius: 12px;
+  overflow: auto; max-height: 76vh;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, .07);
+}
+.a-tablewrap table {
+  width: max-content;      /* таблица шире карточки — карточка даёт ползунок */
+  min-width: 100%;
+  border-collapse: separate; border-spacing: 0; font-size: 13px;
+}
+.a-tablewrap thead th {
+  position: sticky; top: 0; z-index: 3;
+  background: var(--green); color: #fff;
+  font-weight: 600; text-align: left; white-space: nowrap;
+  padding: 9px 12px;
+  border-right: 1px solid rgba(255, 255, 255, .18);
+}
+.a-tablewrap tbody td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--grid-soft);
+  border-right: 1px solid var(--grid-soft);
+  vertical-align: top;
+}
+.a-tablewrap tbody tr:hover { background: var(--green-soft); }
+
+/* Редактируемые ячейки */
+.edit-cell {
+  min-width: 60px; min-height: 18px; outline: none; cursor: text;
+  border-radius: 4px; padding: 1px 3px;
+}
+.edit-cell:hover { background: #fdf7df; }
+.edit-cell:focus {
+  background: #fff; box-shadow: 0 0 0 2px var(--green); color: var(--green-dark);
+}
+.edit-cell.saving { opacity: .5; }
+.edit-cell.saved { background: var(--green-soft); }
+
+/* Нередактируемые ячейки: ссылки */
+.cell-link { color: var(--muted); font-size: 12px; }
+.cell-link a { color: var(--green-dark); }
+td.actions { white-space: nowrap; }
+button.danger { color: #b3261e; }
+
+/* Кнопка добавления */
+#btn-add { margin: 12px 4px; }
+
+/* Полная форма */
+#edit-box { margin-top: 18px; }
+#edit-box .field {
+  display: block; margin-bottom: 10px; font-size: 13px; color: var(--muted);
+}
+#edit-box .field input {
+  display: block; width: 100%; margin-top: 4px;
+  padding: 8px 12px; border: 1px solid var(--grid); border-radius: 8px;
+  font-size: 14px; background: #fff; color: var(--text);
+}
+#edit-box .field input:focus {
+  outline: 2px solid var(--green); outline-offset: -1px;
+}

@@ -26,23 +26,27 @@
   <section id="admin-panel" style="display:none">
     <p>Вы вошли. <button id="btn-logout" class="small">Выйти</button></p>
 
-    <h2>Добавить вуз</h2>
-    <div id="new-form" class="card"></div>
+    <!-- Фильтры -->
+    <div class="filters">
+      <input id="a-search" type="search" placeholder="Поиск по названию…">
+      <select id="a-country"></select>
+      <select id="a-checked">
+        <option value="">Проверка: все</option>
+        <option value="true">Только проверенные</option>
+        <option value="false">Только непроверенные</option>
+      </select>
+      <span class="meta" id="admin-count"></span>
+    </div>
 
-    <h2>Вузы <span class="muted" id="admin-count"></span></h2>
-    <table>
-      <thead><tr><th>Название</th><th>Страна</th><th>Действия</th></tr></thead>
-      <tbody id="admin-tbody"></tbody>
-    </table>
-  </section>
+    <!-- Таблица-редактор -->
+    <div class="table-wrap">
+      <table id="admin-table">
+        <thead id="admin-thead"></thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
 
-  <!-- Форма редактирования -->
-  <section id="edit-box" class="card" style="display:none">
-    <h2 id="edit-title"></h2>
-    <div id="edit-form"></div>
-    <button id="btn-save">Сохранить</button>
-    <button id="btn-cancel" class="secondary">Отмена</button>
-    <p id="edit-error" class="error"></p>
+    <button id="btn-add" class="add-row">＋ новый вуз</button>
   </section>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
