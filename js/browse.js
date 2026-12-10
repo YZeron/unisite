@@ -52,8 +52,6 @@ const COLS = [
   { key: "notes",label: "Примечания",   get: r => r.notes || "",  filterGet: null }
 ];
 
-];
-
 let sortKey = null, sortDir = 1;   // текущая сортировка
 const colSel = {};                 // key -> Set выбранных значений
 
@@ -163,6 +161,7 @@ function render(rows) {
       <td>${esc(r.qs_rank_world || "—")}</td>
       <td>${esc(r.english_req || "—")}</td>
       <td>${links || "—"}</td>
+      <td class="notes">${linkify(r.notes)}</td>
     </tr>`;
   }).join("");
 }
