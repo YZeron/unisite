@@ -158,9 +158,15 @@ td.tuition {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 /* Помощь: ссылки переносятся и не растягивают колонку */
 td.aid { max-width: 16rem; }
 td.aid .muted a { word-break: break-all; }
+
+/* Примечания: переносятся и не растягивают колонку */
+td.notes { max-width: 18rem; }
+td.notes a { word-break: break-all; }
+tbody td { overflow-wrap: break-word; }
 
 /* --- Панель колонкового фильтра (как в Excel) --- */
 .filter-panel {
