@@ -170,7 +170,7 @@ function render(rows) {
       <td>${esc(r.ielts_min || "—")}</td>
       <td>${r.toefl_ibt_min ? "iBT " + esc(r.toefl_ibt_min)
             : r.toefl_pbt_min ? "PBT " + esc(r.toefl_pbt_min) : "—"}</td>
-      <td>${esc(r.lang_note || "—")}</td>
+      <td class="lang" title="${esc(r.lang_note || "")}">${esc(r.lang_note || "—")}</td>
       <td>${links || "—"}</td>
       <td class="notes">${linkify(r.notes)}</td>
     </tr>`;

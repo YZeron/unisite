@@ -93,7 +93,10 @@ main {
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(16, 24, 40, .07);
   padding: 0;
+  overflow-x: auto;              /* ← добавить */
+  -webkit-overflow-scrolling: touch;
 }
+
 table {
   width: 100%;
   border-collapse: separate;
@@ -162,6 +165,9 @@ td.tuition {
 /* Помощь: ссылки переносятся и не растягивают колонку */
 td.aid { max-width: 16rem; }
 td.aid .muted a { word-break: break-all; }
+
+/* Язык: узкая колонка, длинное — многоточием, полное — в title */
+td.lang { max-width: 14rem; }
 
 /* Примечания: переносятся и не растягивают колонку */
 td.notes { max-width: 18rem; }
