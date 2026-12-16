@@ -93,8 +93,9 @@ main {
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(16, 24, 40, .07);
   padding: 0;
-  overflow-x: auto;              /* ← добавить */
+  overflow: auto;                       /* прокрутка в обе стороны */
   -webkit-overflow-scrolling: touch;
+  max-height: calc(100vh - 185px);      /* шапка + фильтры + отступы */
 }
 
 table {
