@@ -40,16 +40,21 @@ function esc(s) {
 
 // Колонки: как сортировать (get) и по чему фильтровать (filterGet)
 const COLS = [
-  { key: "rn",   label: "#",            get: null,                filterGet: null },
-  { key: "name", label: "Университет",  get: r => r.name || "",   filterGet: null },
+  { key: "rn",   label: "#",            get: null, filterGet: null },
+  { key: "name", label: "Университет",  get: r => r.name || "", filterGet: null },
   { key: "loc",  label: "Страна, город",get: r => [r.country, r.city].filter(Boolean).join(", "), filterGet: r => r.country || "не указана" },
   { key: "mon",  label: "Стоимость",    get: r => r.tuition_min ?? null, filterGet: r => fmtMoney(r) },
-  { key: "aid",  label: "Помощь",       get: r => r.full_grant,   filterGet: r => r.full_grant === true ? "полное покрытие" : r.full_grant === false ? "без полного" : "неизвестно" },
+  { key: "aid",  label: "Помощь",       get: r => r.full_grant, filterGet: r => r.full_grant === true ? "полное покрытие" : r.full_grant === false ? "без полного" : "неизвестно" },
   { key: "dl",   label: "Дедлайны",     get: r => r.deadline_early || r.deadline_main || "", filterGet: r => fmtDate(r.deadline_early) || fmtDate(r.deadline_main) || "нет данных" },
-  { key: "qs",   label: "QS",           get: r => r.qs_rank_world ?? null, filterGet: r => r.qs_rank_world ? String(r.qs_rank_world) : "нет в рейтинге" },
-  { key: "eng",  label: "Английский",   get: r => r.english_req || "", filterGet: r => r.english_req || "не указано" },
-  { key: "lk",   label: "Ссылки",       get: null,                filterGet: r => r.site_url ? "есть сайт" : "нет" },
-  { key: "notes",label: "Примечания",   get: r => r.notes || "",  filterGet: null }
+  { key: "qsw",  label: "QS мир",       get: r => r.qs_rank_world ?? null, filterGet: r => r.qs_rank_world ? String(r.qs_rank_world) : "нет в рейтинге" },
+  { key: "qsc",  label: "QS страна",    get: r => r.qs_rank_country ?? null, filterGet: r => r.qs_rank_country ? String(r.qs_rank_country) : "нет в рейтинге" },
+  { key: "sat",  label: "SAT",          get: r => r.sat_min ?? null, filterGet: r => r.sat_min ? String(r.sat_min) : "—" },
+  { key: "gpa",  label: "GPA",          get: r => r.gpa_min ?? null, filterGet: r => r.gpa_min ? String(r.gpa_min) : "—" },
+  { key: "ielts",label: "IELTS",        get: r => r.ielts_min ?? null, filterGet: r => r.ielts_min ? String(r.ielts_min) : "не указано" },
+  { key: "toefl",label: "TOEFL",        get: r => r.toefl_ibt_min ?? r.toefl_pbt_min ?? null, filterGet: r => r.toefl_ibt_min ? `iBT ${r.toefl_ibt_min}` : r.toefl_pbt_min ? `PBT ${r.toefl_pbt_min}` : "не указано" },
+  { key: "lang", label: "Язык",         get: r => r.lang_note || "", filterGet: r => r.lang_note || "—" },
+  { key: "lk",   label: "Ссылки",       get: null, filterGet: r => r.site_url ? "есть сайт" : "нет" },
+  { key: "notes",label: "Примечания",   get: r => r.notes || "", filterGet: null }
 ];
 
 let sortKey = null, sortDir = 1;   // текущая сортировка
@@ -159,7 +164,13 @@ function render(rows) {
       <td class="aid">${grant}<div class="muted">${aid}</div></td>
       <td>${deadlines}</td>
       <td>${esc(r.qs_rank_world || "—")}</td>
-      <td>${esc(r.english_req || "—")}</td>
+      <td>${esc(r.qs_rank_country || "—")}</td>
+      <td>${esc(r.sat_min || "—")}</td>
+      <td>${esc(r.gpa_min || "—")}</td>
+      <td>${esc(r.ielts_min || "—")}</td>
+      <td>${r.toefl_ibt_min ? "iBT " + esc(r.toefl_ibt_min)
+            : r.toefl_pbt_min ? "PBT " + esc(r.toefl_pbt_min) : "—"}</td>
+      <td>${esc(r.lang_note || "—")}</td>
       <td>${links || "—"}</td>
       <td class="notes">${linkify(r.notes)}</td>
     </tr>`;

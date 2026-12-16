@@ -14,9 +14,14 @@ const ADMIN_COLS = [
   { key: "full_grant",      label: "Грант",         type: "bool",  width: 60 },
   { key: "deadline_early",  label: "Дедлайн ранняя",type: "date",  width: 110 },
   { key: "deadline_main",   label: "Дедлайн осн.",  type: "date",  width: 110 },
-  { key: "qs_rank_world",   label: "QS мир",        type: "text",  width: 70 },
-  { key: "qs_rank_country", label: "QS страна",     type: "text",  width: 80 },
-  { key: "english_req",     label: "Английский",    type: "text",  width: 120 },
+  { key: "qs_rank_world",   label: "QS мир",        type: "number", width: 70 },
+  { key: "qs_rank_country", label: "QS страна",     type: "number", width: 80 },
+  { key: "ielts_min",     label: "IELTS",        type: "number", width: 70 },
+  { key: "toefl_ibt_min", label: "TOEFL iBT",    type: "number", width: 80 },
+  { key: "toefl_pbt_min", label: "TOEFL PBT",    type: "number", width: 80 },
+  { key: "lang_note",     label: "Язык (прим.)", type: "text",  width: 140 },
+  { key: "sat_min",       label: "SAT от",       type: "number", width: 70 },
+  { key: "gpa_min",       label: "GPA от",       type: "number", width: 70 },
   { key: "site_url",        label: "Сайт",          type: "url" },
   { key: "application_url", label: "Заявка",        type: "url" },
   { key: "max_aid_text",    label: "Помощь",        type: "linktext", width: 160 },
@@ -161,7 +166,11 @@ function attachCellHandlers() {
       const id = +cell.dataset.id, col = cell.dataset.col;
       let val = cell.textContent.trim();
       if (val === cell.dataset.orig) return;
-      if (cell.dataset.type === "number") val = val === "" ? null : Number(val);
+      if (cell.dataset.type === "number" && val !== "") {
+        const n = Number(String(val).replace(",", "."));
+        if (isNaN(n)) { cell.textContent = cell.dataset.orig; return; }
+        val = n;
+      }
       if (val === "") val = null;
       cell.classList.add("saving");
       try {
